@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Piano Log</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Piano Log</p>
+          <h1>오늘의 연습</h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-button" id="exportButton" type="button" title="기록 내보내기" aria-label="기록 내보내기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          </button>
+          <label class="icon-button file-trigger" title="기록 가져오기" aria-label="기록 가져오기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+            <input id="importInput" type="file" accept="application/json">
+          </label>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel log-panel" aria-labelledby="entryTitle">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">New Session</p>
+              <h2 id="entryTitle">연습 기록</h2>
+            </div>
+            <button class="ghost-button" id="todayButton" type="button">오늘</button>
+          </div>
+
+          <form id="practiceForm" class="practice-form">
+            <label>
+              날짜
+              <input id="dateInput" name="date" type="date" required>
+            </label>
+
+            <label>
+              곡 또는 과제
+              <input id="pieceInput" name="piece" type="text" placeholder="예: 쇼팽 녹턴 Op.9 No.2" maxlength="80" required>
+            </label>
+
+            <div class="form-row">
+              <label>
+                시간
+                <div class="unit-input">
+                  <input id="minutesInput" name="minutes" type="number" min="1" max="360" value="30" required>
+                  <span>분</span>
+                </div>
+              </label>
+              <label>
+                템포
+                <div class="unit-input">
+                  <input id="tempoInput" name="tempo" type="number" min="20" max="240" placeholder="72">
+                  <span>BPM</span>
+                </div>
+              </label>
+            </div>
+
+            <fieldset class="focus-fieldset">
+              <legend>집중 영역</legend>
+              <div class="chip-grid" id="focusChips">
+                <label><input type="checkbox" value="리듬"><span>리듬</span></label>
+                <label><input type="checkbox" value="터치"><span>터치</span></label>
+                <label><input type="checkbox" value="악보"><span>악보</span></label>
+                <label><input type="checkbox" value="암보"><span>암보</span></label>
+                <label><input type="checkbox" value="페달"><span>페달</span></label>
+                <label><input type="checkbox" value="표현"><span>표현</span></label>
+              </div>
+            </fieldset>
+
+            <label>
+              오늘의 메모
+              <textarea id="noteInput" name="note" rows="4" placeholder="잘 된 점, 막힌 마디, 다음에 볼 부분"></textarea>
+            </label>
+
+            <label>
+              다음 연습 한 줄 목표
+              <input id="nextInput" name="next" type="text" placeholder="예: 32-40마디 왼손만 천천히" maxlength="120">
+            </label>
+
+            <button class="primary-button" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+              기록 저장
+            </button>
+          </form>
+        </section>
+
+        <section class="dashboard" aria-label="연습 요약">
+          <div class="stats-grid">
+            <article class="metric">
+              <span>이번 주</span>
+              <strong id="weekMinutes">0분</strong>
+            </article>
+            <article class="metric">
+              <span>연속 기록</span>
+              <strong id="streakDays">0일</strong>
+            </article>
+            <article class="metric">
+              <span>총 연습</span>
+              <strong id="totalSessions">0회</strong>
+            </article>
+          </div>
+
+          <section class="panel chart-panel" aria-labelledby="weekTitle">
+            <div class="section-heading compact">
+              <div>
+                <p class="section-kicker">7-Day Flow</p>
+                <h2 id="weekTitle">주간 흐름</h2>
+              </div>
+              <span class="subtle" id="weekRange"></span>
+            </div>
+            <div class="bar-chart" id="weekChart" aria-label="최근 7일 연습 시간"></div>
+          </section>
+
+          <section class="panel library-panel" aria-labelledby="libraryTitle">
+            <div class="section-heading compact">
+              <div>
+                <p class="section-kicker">Pieces</p>
+                <h2 id="libraryTitle">곡별 현황</h2>
+              </div>
+              <select id="sortSelect" aria-label="곡 정렬">
+                <option value="recent">최근순</option>
+                <option value="minutes">시간순</option>
+                <option value="name">이름순</option>
+              </select>
+            </div>
+            <div class="piece-list" id="pieceList"></div>
+          </section>
+        </section>
+
+        <section class="panel history-panel" aria-labelledby="historyTitle">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Archive</p>
+              <h2 id="historyTitle">최근 기록</h2>
+            </div>
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+              <input id="searchInput" type="search" placeholder="곡, 메모 검색" aria-label="기록 검색">
+            </div>
+          </div>
+          <div class="session-list" id="sessionList"></div>
+        </section>
+      </main>
+    </div>
+
+    <template id="sessionTemplate">
+      <article class="session-card">
+        <div class="session-main">
+          <div>
+            <p class="session-date"></p>
+            <h3></h3>
+          </div>
+          <button class="icon-button small danger" type="button" title="기록 삭제" aria-label="기록 삭제">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          </button>
+        </div>
+        <div class="session-meta"></div>
+        <p class="session-note"></p>
+        <p class="session-next"></p>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
